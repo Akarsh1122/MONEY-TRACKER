@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="ledger">
+        <header class="ledger-header">
+            <div class="brand">
+                <h1>Expense Tracker</h1>
+                <p id="entry-count" class="subtitle">No entries yet</p>
+            </div>
+        </header>
+
+        <div class="ledger-grid">
+            <section class="panel panel-summary" aria-label="Balance and new transaction">
+                <div class="balance-block">
+                    <p class="eyebrow">Your Balance</p>
+                    <p id="balance" class="balance-amount">$0.00</p>
+
+                    <div class="inc-exp-container">
+                        <div class="stat">
+                            <span class="stat-label">
+                                <span class="dot dot-plus" aria-hidden="true"></span>Income
+                            </span>
+                            <p id="money-plus" class="money plus">+$0.00</p>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">
+                                <span class="dot dot-minus" aria-hidden="true"></span>Expense
+                            </span>
+                            <p id="money-minus" class="money minus">-$0.00</p>
+                        </div>
+                    </div>
+
+                    <div id="ratio-wrap" class="ratio-wrap" hidden>
+                        <div class="ratio-track" role="img" id="ratio-bar" aria-label="Income and expense breakdown">
+                            <div id="ratio-income" class="ratio-fill ratio-plus"></div>
+                            <div id="ratio-expense" class="ratio-fill ratio-minus"></div>
+                        </div>
+                        <p id="ratio-caption" class="ratio-caption"></p>
+                    </div>
+                </div>
+
+                <hr class="rule">
+
+                <form id="form" novalidate aria-labelledby="form-heading">
+                    <div class="form-header">
+                        <h2 id="form-heading" class="section-heading">Add transaction</h2>
+                        <button type="button" id="cancel-edit" class="text-btn" hidden>Cancel edit</button>
+                    </div>
+
+                    <fieldset class="type-switch">
+                        <legend class="visually-hidden">Transaction type</legend>
+                        <div class="switch-track">
+                            <input type="radio" id="type-expense" name="tx-type" value="expense" class="visually-hidden" checked>
+                            <label for="type-expense" class="switch-option switch-minus">
+                                <span aria-hidden="true">&minus;</span> Expense
+                            </label>
+
+                            <input type="radio" id="type-income" name="tx-type" value="income" class="visually-hidden">
+                            <label for="type-income" class="switch-option switch-plus">
+                                <span aria-hidden="true">+</span> Income
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="form-control">
+                        <label for="text">Description</label>
+                        <input
+                            type="text"
+                            id="text"
+                            name="text"
+                            placeholder="e.g. Groceries, Rent, Salary"
+                            maxlength="80"
+                            required
+                            autocomplete="off"
+                            enterkeyhint="next"
+                            data-error="text-error"
+                            aria-invalid="false"
+                        >
+                        <p id="text-error" class="error-msg" hidden>Please enter a short description.</p>
+                    </div>
+
+                    <div class="form-control">
+                        <label for="amount">Amount</label>
+                        <p id="amount-hint" class="hint">Choose Expense or Income above, or prefix with &minus;.</p>
+                        <div class="amount-field">
+                            <span id="amount-prefix" class="amount-prefix" aria-hidden="true">&minus;$</span>
+                            <input
+                                type="number"
+                                id="amount"
+                                name="amount"
+                                step="any"
+                                inputmode="decimal"
+                                placeholder="0.00"
+                                required
+                                enterkeyhint="done"
+                                aria-describedby="amount-hint"
+                                data-error="amount-error"
+                                aria-invalid="false"
+                            >
+                        </div>
+                        <p id="amount-error" class="error-msg" hidden>Please enter a valid non-zero amount.</p>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn">Add transaction</button>
+                </form>
+            </section>
+
+            <section class="panel panel-history" aria-labelledby="history-heading">
+                <div class="history-header">
+                    <h2 id="history-heading" class="section-heading">History</h2>
+                    <div class="filter-group" role="group" aria-label="Filter transactions">
+                        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+                        <button type="button" class="filter-btn" data-filter="income" aria-pressed="false">Income</button>
+                        <button type="button" class="filter-btn" data-filter="expense" aria-pressed="false">Expense</button>
+                    </div>
+                </div>
+
+                <div id="undo-bar" class="undo-bar" hidden>
+                    <span id="undo-text"></span>
+                    <button type="button" id="undo-btn" class="undo-btn">Undo</button>
+                </div>
+
+                <ul id="list" class="list" aria-label="Transactions"></ul>
+
+                <div id="empty-state" class="empty-state">
+                    <p id="empty-title" class="empty-title">No transactions yet</p>
+                    <p id="empty-desc" class="empty-desc">Add your first income or expense on the left to start tracking.</p>
+                    <button type="button" id="reset-filter-btn" class="text-btn" hidden>Show all entries</button>
+                </div>
+
+                <footer id="history-footer" class="history-footer" hidden>
+                    <span id="visible-summary" class="visible-summary"></span>
+                    <div class="footer-actions" id="footer-default-actions">
+                        <button type="button" id="export-btn" class="subtle-btn">Export CSV</button>
+                        <button type="button" id="clear-btn" class="subtle-btn subtle-btn-danger">Clear all</button>
+                    </div>
+                    <div class="footer-actions" id="footer-confirm-actions" hidden>
+                        <span class="confirm-label">Clear all entries?</span>
+                        <button type="button" id="confirm-clear-btn" class="subtle-btn subtle-btn-confirm">Confirm</button>
+                        <button type="button" id="cancel-clear-btn" class="subtle-btn">Cancel</button>
+                    </div>
+                </footer>
+            </section>
+        </div>
+    </main>
+
+    <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <script src="script.js"></script>
+</body>
+</html>
