@@ -42,7 +42,7 @@ const confirmClearBtn = document.getElementById('confirm-clear-btn');
 const cancelClearBtn = document.getElementById('cancel-clear-btn');
 const liveAnnouncer = document.getElementById('live-announcer');
 
-const currencyFormatter = new Intl.NumberFormat('en-US', {
+const currencyFormatter = new Intl.NumberFormat('en-IN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
 });
@@ -104,7 +104,7 @@ function setFieldError(input, errorEl, shown, customMessage) {
 
 function syncAmountPrefix() {
     const isIncome = typeIncome.checked;
-    amountPrefix.textContent = isIncome ? '+$' : '\u2212$';
+    amountPrefix.textContent = isIncome ? '+₹' : '\u2212₹';
     amountPrefix.classList.toggle('is-income', isIncome);
 }
 
@@ -208,7 +208,7 @@ function addTransaction(e) {
 
     resetFormMode();
     init();
-    announce(`Added ${transaction.text}, ${transaction.amount < 0 ? 'expense' : 'income'} of $${formatCurrency(transaction.amount)}`);
+    announce(`Added ${transaction.text}, ${transaction.amount < 0 ? 'expense' : 'income'} of ₹${formatCurrency(transaction.amount)}`);
     text.focus();
 }
 
@@ -245,7 +245,7 @@ function addTransactionDOM(transaction) {
 
     const amountSpan = document.createElement('span');
     amountSpan.className = 'tx-amount';
-    amountSpan.textContent = `${sign}$${formatCurrency(transaction.amount)}`;
+    amountSpan.textContent = `${sign}₹${formatCurrency(transaction.amount)}`;
 
     const actions = document.createElement('div');
     actions.className = 'tx-actions';
@@ -283,10 +283,10 @@ function updateValues() {
         .filter((item) => item < 0)
         .reduce((acc, item) => acc + item, 0) * -1;
 
-    balance.textContent = `${total < 0 ? '\u2212' : ''}$${formatCurrency(total)}`;
+    balance.textContent = `${total < 0 ? '\u2212' : ''}₹${formatCurrency(total)}`;
     balance.classList.toggle('is-negative', total < 0);
-    money_plus.textContent = `+$${formatCurrency(income)}`;
-    money_minus.textContent = `\u2212$${formatCurrency(expense)}`;
+    money_plus.textContent = `+₹${formatCurrency(income)}`;
+    money_minus.textContent = `\u2212₹${formatCurrency(expense)}`;
 
     const count = transactions.length;
     entryCount.textContent = count === 0
@@ -452,7 +452,7 @@ function init() {
         const netSign = net < 0 ? '\u2212' : '';
         visibleSummary.textContent = activeFilter === 'all'
             ? `${transactions.length} ${transactions.length === 1 ? 'entry' : 'entries'} total`
-            : `Showing ${filtered.length} of ${transactions.length} (${netSign}$${formatCurrency(net)})`;
+            : `Showing ${filtered.length} of ${transactions.length} (${netSign}₹${formatCurrency(net)})`;
     }
 }
 
